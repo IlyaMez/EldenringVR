@@ -1,3 +1,7 @@
+0.9.4 (2026-12-02)
+
+- Swings that went through enemies and did nothing now hit: a swing counts from 30% of a normal hit instead of half. An installed ERVR.ini's 0.5 is moved to 0.3 once
+
 0.9.2 (2026-11-16)
 
 - Single-frame stereo starts on fast PCs too: on some PCs it showed only the big screen, because the game made its graphics device before ERVR had registered for it. ERVR now registers first, and ERVR.log says so in plain words if it is still missed

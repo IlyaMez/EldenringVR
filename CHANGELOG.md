@@ -3,6 +3,19 @@
 All notable changes to ERVR. Versions are tags on `main`; each tag is built by the public
 release workflow and published on GitHub Releases and Nexus Mods.
 
+## v0.9.4 (2026-12-02)
+
+Swings that went through enemies and did nothing now hit.
+
+### Fixed
+* Swings that went through an enemy with no hit at all: no buzz, no flinch, the health bar never moving (reported
+  by davireccanello on 0.9.3). Since 0.9.3 a swing becomes an attack only once it is fast enough for half a normal
+  hit. In one player's log 76 of 109 swings never got there, and in a co-op session's fights more than half, so they
+  passed through enemies. A swing now goes live at 30% of a normal hit. A blade resting on an enemy, the ground or a
+  wall still can't use up your swing (`[Combat] ContactLiveMult`, 0.5 = as in 0.9.3).
+* An installed `ERVR.ini` keeps its values through updates, so a `ContactLiveMult=0.5` in it is moved to 0.3 once.
+  Set it back to 0.5 after that and it stays.
+
 ## v0.9.3 (2026-11-26)
 
 Swings land their full hit even when the blade starts on the enemy or the ground, co-op partners' hits no longer use

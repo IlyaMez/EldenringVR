@@ -317,6 +317,17 @@ void Config::Load(const std::wstring& path) {
     contactWeakTouch = Clamp(GetF(ini, L"Combat", L"ContactWeakTouch", contactWeakTouch), 0.f, 1.2f);
     contactRehitGain = Clamp(GetF(ini, L"Combat", L"ContactRehitGain", contactRehitGain), 0.f, 1.f);
     contactLiveMult = Clamp(GetF(ini, L"Combat", L"ContactLiveMult", contactLiveMult), 0.f, 1.2f);
+    // Swings go live from 0.3 since 0.9.4. An installed ERVR.ini outlives updates and 0.9.3's shipped 0.5, so an ini
+    // without the marker moves a 0.5 to 0.3 once and gets the marker: a 0.5 chosen after that stays, and so does any
+    // other value.
+    if (GetS(ini, L"Combat", L"ContactLiveDefault", "").empty() && GetFileAttributesW(ini) != INVALID_FILE_ATTRIBUTES) {
+        if (contactLiveMult == 0.5f) {
+            contactLiveMult = 0.3f;
+            WritePrivateProfileStringW(L"Combat", L"ContactLiveMult", L"0.3", ini);
+            contactLiveMoved = true;
+        }
+        WritePrivateProfileStringW(L"Combat", L"ContactLiveDefault", L"0.3", ini);
+    }
     guardHaptics = GetB(ini, L"Combat", L"GuardHaptics", guardHaptics);
     hitHaptics = Clamp(GetF(ini, L"Combat", L"HitHaptics", hitHaptics), 0.f, 2.f);
     hitBiteSeconds = Clamp(GetF(ini, L"Combat", L"HitBiteSeconds", hitBiteSeconds), 0.f, 0.3f);
@@ -612,6 +623,8 @@ void Config::Load(const std::wstring& path) {
 Config& Cfg() { return g_cfg; }
 
 void ConfigLogNotes() {
+    if (g_cfg.contactLiveMoved)
+        LOGI("ERVR.ini: swings count from 30%% of a normal hit since 0.9.4, so [Combat] ContactLiveMult=0.5 is now 0.3 (set it back to 0.5 and it stays)");
     if (g_cfg.stereoModeMoved)
         LOGI("[config] [VR] StereoMode: full -> replay, once (single-frame stereo is the default from 0.9.0; ERVR.ini "
              "updated). The launcher's Options > View brings full stereo back, and it then stays.");

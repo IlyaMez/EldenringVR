@@ -368,7 +368,11 @@ struct Config {
     // the weapon hand gets a tick the moment it goes live. 2026-11-21 session: 585 of 863 contacts were 0.25x touches on
     // the strike's very first frame (opened at ContactOnSpeed, the blade already on something), and the real swing after
     // them went through inert. 0 = live from the first motion, with ContactWeakTouch's touches and re-hits.
-    float contactLiveMult = 0.5f;
+    // 0.5 -> 0.3 (0.9.4): in a co-op session's fights 661 of 1131 swings never reached x0.5 (their best ~x0.3) and went
+    // through enemies with no hit at all; a player's 0.9.3 log has 76 of 109. x0.3 still keeps the floor touch out (the
+    // first frames of a motion are at the 0.25 floor). Config::Load moves an installed 0.5 once (contactLiveMoved).
+    float contactLiveMult = 0.3f;
+    bool  contactLiveMoved = false;   // this load moved an installed ContactLiveMult=0.5 to 0.3
     // A tick in the shield hand when the guard goes up, a softer one when it drops (the arm is the controller's, so the
     // game's guard pose never shows). false = silent.
     bool  guardHaptics = true;

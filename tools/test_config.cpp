@@ -114,8 +114,8 @@ int main() {
         Check(bad.stanceFollowUps == "replay", "an unknown follow-up mode falls back to replay");
     }
     {   // 2026-11-21: swings live from half a hit, guard ticks, a skill per trigger.
-        Check(defaults.contactLiveMult == 0.5f && defaults.guardHaptics && defaults.skillPerHand && !defaults.debugHideLeftArt,
-              "swings are live from x0.5, the guard ticks, each trigger plays its own hand's skill, the flat test knob is off");
+        Check(defaults.contactLiveMult == 0.3f && defaults.guardHaptics && defaults.skillPerHand && !defaults.debugHideLeftArt,
+              "swings are live from x0.3, the guard ticks, each trigger plays its own hand's skill, the flat test knob is off");
         const ervr::Config own = LoadFrom("[Combat]\r\nContactLiveMult=0\r\nGuardHaptics=false\r\nSkillPerHand=false\r\n");
         Check(own.contactLiveMult == 0.f && !own.guardHaptics && !own.skillPerHand, "the old behaviour of each is one key away");
         const ervr::Config wild = LoadFrom("[Combat]\r\nContactLiveMult=5\r\n");
@@ -144,6 +144,26 @@ int main() {
         DeleteFileW(path.c_str());
         const ervr::Config cinema = LoadFrom("[VR]\r\nStereoMode=cinema\r\n");
         Check(cinema.vrStereoMode == "cinema" && !cinema.stereoModeMoved, "any other view is left as it is");
+    }
+    {   // 0.9.4: an installed ini's ContactLiveMult=0.5 (0.9.3's default) moves to 0.3 once; a later choice stays.
+        wchar_t dir[MAX_PATH]{};
+        GetTempPathW(MAX_PATH, dir);
+        const std::wstring path = std::wstring(dir) + L"ervr_test_live.ini";
+        DeleteFileW(path.c_str());
+        WritePrivateProfileStringW(L"Combat", L"ContactLiveMult", L"0.5", path.c_str());
+        ervr::Config first;
+        first.Load(path);
+        Check(first.contactLiveMult == 0.3f && first.contactLiveMoved, "0.9.3's 0.5 moves to 0.3");
+        ervr::Config second;
+        second.Load(path);
+        Check(second.contactLiveMult == 0.3f && !second.contactLiveMoved, "the live gate's move happens once");
+        WritePrivateProfileStringW(L"Combat", L"ContactLiveMult", L"0.5", path.c_str());   // the player wants 0.5
+        ervr::Config chosen;
+        chosen.Load(path);
+        Check(chosen.contactLiveMult == 0.5f && !chosen.contactLiveMoved, "a 0.5 chosen after the move stays");
+        DeleteFileW(path.c_str());
+        const ervr::Config other = LoadFrom("[Combat]\r\nContactLiveMult=0.4\r\n");
+        Check(other.contactLiveMult == 0.4f && !other.contactLiveMoved, "any other value is left as it is");
     }
 #ifdef ERVR_TEST_INI
     {
